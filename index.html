@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mikro Tasarruf">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; connect-src 'self' https://finans.truncgil.com https://api.gold-api.com https://open.er-api.com">
+<meta name="theme-color" content="#0b4f52">
+<meta name="description" content="Harcamanı söyle, gerisini o yazsın.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<title>Mikro Tasarruf</title>
+</head>
+<body>
+<svg hidden><defs>
+  <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<header id="top">
+  <p class="in title" id="title">Birikim</p>
+  <div class="in">
+    <div class="bar">
+      <div class="month"><button type="button" id="prev" aria-label="Önceki ay"><svg><use href="#left"/></svg></button><h1 id="month"></h1><button type="button" id="next" aria-label="Sonraki ay"><svg><use href="#right"/></svg></button></div>
+      <button type="button" class="ghost" id="openSettings">Ayarlar</button>
+    </div>
+    <p id="total" aria-live="polite"></p>
+    <p id="sub"></p>
+    <div id="limit" hidden><progress max="1" value="0" aria-label="Aylık sınırın kullanılan kısmı"></progress><p></p></div>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="page">
+    <div id="install" class="card" hidden></div>
+    <div class="chips" id="quick" aria-label="Sık girdiklerin"></div>
+    <div class="chips" id="trips" aria-label="Gruplar"></div>
+    <div id="active" class="card" hidden></div>
+    <div id="list"></div>
+  </section>
+
+  <section id="trip" class="page" hidden></section>
+
+  <section id="charts" class="page" hidden>
+    <div id="flow"></div>
+    <h2>Neye harcadın?</h2>
+    <div class="card" id="cats"></div>
+    <h2>Gün gün</h2>
+    <div class="card"><p class="read" id="daysOut" aria-live="polite"></p><div class="chart" id="days" aria-label="Günlük harcama grafiği"></div></div>
+    <h2>En çok nereye?</h2>
+    <div class="card" id="places"></div>
+    <div id="allTrips"></div>
+    <h2>Son altı ay</h2>
+    <div class="card"><p class="read" id="trendOut" aria-live="polite"></p><div class="chart" id="trend" aria-label="Son altı ayın harcama grafiği"></div></div>
+  </section>
+
+  <section id="savings" class="page" hidden>
+    <div class="seg" id="mode" role="group" aria-label="Hesap türü"></div>
+    <div id="saved"></div>
+    <form id="calc" autocomplete="off"></form>
+    <div id="result" aria-live="polite"></div>
+    <div class="card" id="plot"><div class="read keys" id="lineOut"></div><div class="chart" id="line" aria-label="Birikimin zaman içindeki değeri"></div></div>
+    <div id="more"></div>
+  </section>
+</main>
+
+<div id="dock">
+  <div class="in" id="entry"><button type="button" id="write">Market 450, kahve 85…</button><button type="button" id="speak" aria-label="Sesle ekle"><svg><use href="#mic"/></svg></button></div>
+  <nav class="in"><button type="button" data-page="home">Harcamalar</button><button type="button" data-page="charts">Grafikler</button><button type="button" data-page="savings">Birikim</button></nav>
+</div>
+
+<dialog id="add" aria-labelledby="addTitle">
+  <div class="bar"><h2 id="addTitle">Ne harcadın?</h2><button type="button" class="pill" data-close>Vazgeç</button></div>
+  <textarea id="text" rows="2" enterkeyhint="done" aria-label="Harcama" placeholder="Markette 450 lira, kahveye 85 lira"></textarea>
+  <p id="hint" role="status"></p>
+  <ul id="preview"></ul>
+  <label class="field">Grup<select id="addTrip"></select></label>
+  <div class="actions"><button type="button" class="btn mic" id="micAgain"><svg><use href="#mic"/></svg><span></span></button><button type="button" class="btn primary" id="addSave">Kaydet</button></div>
+</dialog>
+
+<dialog id="edit" aria-labelledby="editTitle">
+  <div class="bar"><h2 id="editTitle">Kaydı düzelt</h2><button type="button" class="pill" data-close>Vazgeç</button></div>
+  <label class="field">Tutar (TL)<input id="edAmount" inputmode="decimal" autocomplete="off"></label>
+  <label class="field">Not<input id="edNote" autocomplete="off" maxlength="200"></label>
+  <label class="field">Tarih<input id="edDate" type="date"></label>
+  <h3>Kategori</h3>
+  <div class="opts" id="edCats"></div>
+  <label class="field">Grup (seyahat, etkinlik…)<select id="edTrip"></select></label>
+  <p class="error" id="edError" role="alert"></p>
+  <div class="actions"><button type="button" class="btn danger" id="edDelete">Sil</button><button type="button" class="btn primary" id="edSave">Kaydet</button></div>
+</dialog>
+
+<dialog id="settings" aria-labelledby="setTitle">
+  <div class="bar"><h2 id="setTitle">Ayarlar</h2><button type="button" class="pill" data-close>Kapat</button></div>
+  <label class="field">Aylık harcama sınırı (TL)<input id="setLimit" inputmode="decimal" autocomplete="off" placeholder="Yok"></label>
+  <h3>Kendi kategorilerin</h3>
+  <div class="opts" id="setCats"></div>
+  <h3>Yedek ve ikinci telefon</h3>
+  <p class="muted">Kayıtlar yalnızca bu telefonda durur, ara sıra yedek al. Yedeği başka bir telefonda yüklersen iki telefonun kayıtları birleşir.</p>
+  <div class="actions"><button type="button" class="btn" id="export">Yedek al</button><label class="btn">Yedeği yükle<input id="import" type="file" accept="application/json,.json"></label></div>
+  <button type="button" class="btn wide" id="csv">Excel için indir</button>
+  <h3>Sesle giriş</h3>
+  <p class="muted" id="voiceInfo"></p>
+</dialog>
+
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
